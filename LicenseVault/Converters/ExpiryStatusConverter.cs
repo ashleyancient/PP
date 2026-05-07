@@ -9,14 +9,14 @@ public class ExpiryStatusTextConverter : IValueConverter
 {
     public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
     {
-        if (value is not DateTime? date || !date.HasValue)
+        if (value is not DateTime date)
             return "Бессрочно";
 
-        var days = (date.Value.Date - DateTime.Today).TotalDays;
+        var days = (date.Date - DateTime.Today).TotalDays;
         if (days < 0) return $"Просрочена ({Math.Abs((int)days)} дн. назад)";
         if (days == 0) return "Истекает сегодня!";
         if (days <= 30) return $"Истекает через {(int)days} дн.";
-        return $"Активна до {date.Value:dd.MM.yyyy}";
+        return $"Активна до {date:dd.MM.yyyy}";
     }
 
     public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
@@ -163,7 +163,6 @@ public class DateTimeToStringConverter : IValueConverter
     public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
     {
         if (value is DateTime dt) return dt.ToString("dd.MM.yyyy");
-        if (value is DateTime? dt2 && dt2.HasValue) return dt2.Value.ToString("dd.MM.yyyy");
         return "—";
     }
 
