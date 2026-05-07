@@ -1,0 +1,171 @@
+<Page x:Class="LicenseVault.Views.Pages.AnalyticsPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+      xmlns:lvc="clr-namespace:LiveChartsCore.SkiaSharpView.WPF;assembly=LiveChartsCore.SkiaSharpView.WPF"
+      Background="{DynamicResource MaterialDesign.Brush.Background}"
+      Title="Аналитика">
+
+    <Grid>
+        <Grid Visibility="{Binding IsLoading, Converter={StaticResource BoolToVisibilityConverter}}"
+              Background="#80000000" Panel.ZIndex="10">
+            <ProgressBar Style="{StaticResource MaterialDesignCircularProgressBar}"
+                         IsIndeterminate="True" Width="48" Height="48"
+                         HorizontalAlignment="Center" VerticalAlignment="Center"/>
+        </Grid>
+
+        <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="24">
+            <StackPanel>
+
+                <!-- Total cost header -->
+                <materialDesign:Card UniformCornerRadius="12" Padding="24,16" Margin="0,0,0,20">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="Общие расходы на лицензии" FontSize="13" Opacity="0.6"/>
+                            <TextBlock Text="{Binding TotalCost, StringFormat={}{0:N0} ₽}"
+                                       FontSize="36" FontWeight="Bold"
+                                       Foreground="{DynamicResource MaterialDesign.Brush.Primary}"/>
+                        </StackPanel>
+                        <materialDesign:PackIcon Grid.Column="1" Kind="CurrencyRub"
+                                                 Width="48" Height="48" Opacity="0.15"
+                                                 VerticalAlignment="Center"/>
+                    </Grid>
+                </materialDesign:Card>
+
+                <!-- Row 1: charts -->
+                <Grid Margin="0,0,0,20">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="16"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="16"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Line chart: cost by year -->
+                    <materialDesign:Card Grid.Column="0" UniformCornerRadius="12" Padding="16">
+                        <StackPanel>
+                            <TextBlock Text="Расходы по годам" Style="{StaticResource SectionTitleStyle}"/>
+                            <lvc:CartesianChart Series="{Binding CostChartSeries}"
+                                                XAxes="{Binding CostXAxes}"
+                                                YAxes="{Binding CostYAxes}"
+                                                Height="200"
+                                                AnimationsSpeed="0:0:0.4"/>
+                        </StackPanel>
+                    </materialDesign:Card>
+
+                    <!-- Pie: by license type -->
+                    <materialDesign:Card Grid.Column="2" UniformCornerRadius="12" Padding="16">
+                        <StackPanel>
+                            <TextBlock Text="По типам лицензий" Style="{StaticResource SectionTitleStyle}"/>
+                            <lvc:PieChart Series="{Binding LicenseTypeChartSeries}"
+                                          Height="200"
+                                          LegendPosition="Bottom"
+                                          AnimationsSpeed="0:0:0.4"/>
+                        </StackPanel>
+                    </materialDesign:Card>
+
+                    <!-- Bar: installations by room -->
+                    <materialDesign:Card Grid.Column="4" UniformCornerRadius="12" Padding="16">
+                        <StackPanel>
+                            <TextBlock Text="Установки по аудиториям" Style="{StaticResource SectionTitleStyle}"/>
+                            <lvc:CartesianChart Series="{Binding RoomChartSeries}"
+                                                XAxes="{Binding RoomXAxes}"
+                                                YAxes="{Binding RoomYAxes}"
+                                                Height="200"
+                                                AnimationsSpeed="0:0:0.4"/>
+                        </StackPanel>
+                    </materialDesign:Card>
+                </Grid>
+
+                <!-- Row 2: top 5 + expiring -->
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="16"/>
+                        <ColumnDefinition Width="360"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Top 5 most installed -->
+                    <materialDesign:Card Grid.Column="0" UniformCornerRadius="12" Padding="20">
+                        <StackPanel>
+                            <TextBlock Text="Топ-5 по числу установок" Style="{StaticResource SectionTitleStyle}"/>
+                            <ItemsControl ItemsSource="{Binding TopSoftwares}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid Margin="0,6">
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="Auto"/>
+                                                <RowDefinition Height="Auto"/>
+                                            </Grid.RowDefinitions>
+                                            <Grid Grid.Row="0">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Grid.Column="0" Text="{Binding Name}"
+                                                           FontSize="13" TextTrimming="CharacterEllipsis"/>
+                                                <TextBlock Grid.Column="1" Margin="8,0,0,0"
+                                                           FontSize="13" FontWeight="Bold"
+                                                           Foreground="{DynamicResource MaterialDesign.Brush.Primary}">
+                                                    <Run Text="{Binding Installations, Mode=OneWay}"/>
+                                                    <Run Text=" уст."/>
+                                                </TextBlock>
+                                            </Grid>
+                                            <ProgressBar Grid.Row="1"
+                                                         Value="{Binding Percentage, Mode=OneWay}"
+                                                         Maximum="100"
+                                                         Height="5" Margin="0,4,0,0"
+                                                         Foreground="{DynamicResource MaterialDesign.Brush.Primary}"/>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </materialDesign:Card>
+
+                    <!-- Expiring this month -->
+                    <materialDesign:Card Grid.Column="2" UniformCornerRadius="12" Padding="20">
+                        <StackPanel>
+                            <TextBlock Text="Истекают в ближайший месяц" Style="{StaticResource SectionTitleStyle}"/>
+                            <ItemsControl ItemsSource="{Binding ExpiringThisMonth}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Margin="0,4" Padding="12,10" CornerRadius="8"
+                                                Background="{DynamicResource MaterialDesign.Brush.DataGrid.ColumnHeader}">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                <StackPanel Grid.Column="0">
+                                                    <TextBlock Text="{Binding Name}" FontSize="13"
+                                                               FontWeight="Medium"
+                                                               TextTrimming="CharacterEllipsis" MaxWidth="220"/>
+                                                    <TextBlock Text="{Binding ExpiryDate, StringFormat={}{0:dd.MM.yyyy}}"
+                                                               FontSize="11" Opacity="0.6" Margin="0,2,0,0"/>
+                                                </StackPanel>
+                                                <Border Grid.Column="1" CornerRadius="12" Padding="8,4"
+                                                        VerticalAlignment="Center"
+                                                        Background="{Binding IsExpired, Converter={StaticResource ExpiryBadgeBgConverter}}">
+                                                    <TextBlock FontSize="11" FontWeight="Bold"
+                                                               Text="{Binding DaysLeft, Converter={StaticResource DaysLeftToTextConverter}}"
+                                                               Foreground="{Binding IsExpired, Converter={StaticResource ExpiryBadgeFgConverter}}"/>
+                                                </Border>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </materialDesign:Card>
+                </Grid>
+
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</Page>

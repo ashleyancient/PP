@@ -1,0 +1,175 @@
+<UserControl x:Class="LicenseVault.Controls.SoftwareDetailPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+             Background="{DynamicResource MaterialDesign.Brush.Card.Background}">
+
+    <UserControl.Resources>
+        <Style x:Key="DetailLabelStyle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="Opacity" Value="0.55"/>
+            <Setter Property="Margin" Value="0,0,0,2"/>
+        </Style>
+        <Style x:Key="DetailValueStyle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Margin" Value="0,0,0,12"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <Border Grid.Row="0" Padding="16,14" BorderThickness="0,0,0,1"
+                BorderBrush="{DynamicResource MaterialDesign.Brush.DataGrid.ColumnHeader.Border}">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0" Orientation="Horizontal">
+                    <Border Width="44" Height="44" CornerRadius="10" Margin="0,0,12,0"
+                            Background="{DynamicResource MaterialDesign.Brush.Primary}">
+                        <TextBlock Text="{Binding FirstLetter}" FontSize="20" FontWeight="Bold"
+                                   Foreground="White" HorizontalAlignment="Center"
+                                   VerticalAlignment="Center"/>
+                    </Border>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="{Binding Name}" FontSize="16" FontWeight="SemiBold"
+                                   TextTrimming="CharacterEllipsis" MaxWidth="240"/>
+                        <TextBlock Text="{Binding Developer}" FontSize="12" Opacity="0.6"/>
+                    </StackPanel>
+                </StackPanel>
+
+                <Button Grid.Column="1" Style="{StaticResource MaterialDesignIconButton}"
+                        x:Name="CloseBtn" Click="CloseBtn_Click"
+                        ToolTip="Закрыть">
+                    <materialDesign:PackIcon Kind="Close" Width="18" Height="18"/>
+                </Button>
+            </Grid>
+        </Border>
+
+        <!-- Content -->
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="16,12">
+            <StackPanel>
+                <!-- Status badge -->
+                <Border CornerRadius="6" Padding="10,6" Margin="0,0,0,16" HorizontalAlignment="Left">
+                    <Border.Background>
+                        <SolidColorBrush Color="#1A1A2E"/>
+                    </Border.Background>
+                    <StackPanel Orientation="Horizontal">
+                        <Ellipse Width="8" Height="8" VerticalAlignment="Center" Margin="0,0,6,0"
+                                 Fill="{Binding ExpiryDate, Converter={StaticResource DateToColorConverter}}"/>
+                        <TextBlock Text="{Binding ExpiryDate, Converter={StaticResource ExpiryStatusTextConverter}}"
+                                   FontSize="12" FontWeight="Medium"
+                                   Foreground="{Binding ExpiryDate, Converter={StaticResource DateToColorConverter}}"/>
+                    </StackPanel>
+                </Border>
+
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0" Margin="0,0,8,0">
+                        <TextBlock Text="Версия" Style="{StaticResource DetailLabelStyle}"/>
+                        <TextBlock Text="{Binding Version}" Style="{StaticResource DetailValueStyle}"/>
+
+                        <TextBlock Text="Категория" Style="{StaticResource DetailLabelStyle}"/>
+                        <TextBlock Text="{Binding Category, Converter={StaticResource CategoryToTextConverter}}"
+                                   Style="{StaticResource DetailValueStyle}"/>
+
+                        <TextBlock Text="Тип лицензии" Style="{StaticResource DetailLabelStyle}"/>
+                        <TextBlock Text="{Binding LicenseType, Converter={StaticResource LicenseTypeToTextConverter}}"
+                                   Style="{StaticResource DetailValueStyle}"/>
+
+                        <TextBlock Text="Дата покупки" Style="{StaticResource DetailLabelStyle}"/>
+                        <TextBlock Text="{Binding PurchaseDate, StringFormat={}{0:dd.MM.yyyy}}"
+                                   Style="{StaticResource DetailValueStyle}"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="1">
+                        <TextBlock Text="Мест всего" Style="{StaticResource DetailLabelStyle}"/>
+                        <TextBlock Text="{Binding TotalSeats}" Style="{StaticResource DetailValueStyle}"/>
+
+                        <TextBlock Text="Используется" Style="{StaticResource DetailLabelStyle}"/>
+                        <StackPanel Margin="0,0,0,12">
+                            <TextBlock FontSize="13">
+                                <Run Text="{Binding UsedSeats, Mode=OneWay}"/>
+                                <Run Text=" из "/>
+                                <Run Text="{Binding TotalSeats, Mode=OneWay}"/>
+                            </TextBlock>
+                            <ProgressBar Value="{Binding UsedSeats, Mode=OneWay}"
+                                         Maximum="{Binding TotalSeats, Mode=OneWay}"
+                                         Height="6" Margin="0,4,0,0"
+                                         Foreground="{Binding SeatsUsagePercent, Converter={StaticResource SeatsToColorConverter}}"/>
+                        </StackPanel>
+
+                        <TextBlock Text="Стоимость" Style="{StaticResource DetailLabelStyle}"/>
+                        <TextBlock Text="{Binding Cost, Converter={StaticResource DecimalToCurrencyConverter}}"
+                                   Style="{StaticResource DetailValueStyle}"/>
+
+                        <TextBlock Text="Дата истечения" Style="{StaticResource DetailLabelStyle}"/>
+                        <TextBlock Text="{Binding ExpiryDate, StringFormat={}{0:dd.MM.yyyy}}"
+                                   Style="{StaticResource DetailValueStyle}"/>
+                    </StackPanel>
+                </Grid>
+
+                <!-- License key -->
+                <TextBlock Text="Лицензионный ключ" Style="{StaticResource DetailLabelStyle}"/>
+                <Border CornerRadius="6" Padding="10,8" Margin="0,0,0,12"
+                        Background="{DynamicResource MaterialDesign.Brush.DataGrid.ColumnHeader}">
+                    <TextBlock Text="{Binding LicenseKey}" FontFamily="Consolas" FontSize="12"
+                               TextWrapping="Wrap" Opacity="0.8"/>
+                </Border>
+
+                <!-- Notes -->
+                <TextBlock Text="Примечания" Style="{StaticResource DetailLabelStyle}"
+                           Visibility="{Binding Notes, Converter={StaticResource NullToVisibilityConverter}}"/>
+                <TextBlock Text="{Binding Notes}" Style="{StaticResource DetailValueStyle}"
+                           Visibility="{Binding Notes, Converter={StaticResource NullToVisibilityConverter}}"
+                           Opacity="0.7"/>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- Action buttons -->
+        <Border Grid.Row="2" Padding="16,10" BorderThickness="0,1,0,0"
+                BorderBrush="{DynamicResource MaterialDesign.Brush.DataGrid.ColumnHeader.Border}">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <Button Grid.Column="0"
+                        Style="{StaticResource MaterialDesignRaisedButton}"
+                        materialDesign:ButtonAssist.CornerRadius="8"
+                        Click="EditBtn_Click"
+                        Background="{DynamicResource MaterialDesign.Brush.Primary}">
+                    <StackPanel Orientation="Horizontal">
+                        <materialDesign:PackIcon Kind="Pencil" Width="16" Height="16" Margin="0,0,6,0"/>
+                        <TextBlock Text="Редактировать"/>
+                    </StackPanel>
+                </Button>
+
+                <Button Grid.Column="1" Margin="8,0,0,0"
+                        Style="{StaticResource MaterialDesignOutlinedButton}"
+                        materialDesign:ButtonAssist.CornerRadius="8"
+                        Foreground="#EF5350" BorderBrush="#EF5350"
+                        Click="DeleteBtn_Click">
+                    <StackPanel Orientation="Horizontal">
+                        <materialDesign:PackIcon Kind="Delete" Width="16" Height="16" Margin="0,0,6,0"/>
+                        <TextBlock Text="Удалить"/>
+                    </StackPanel>
+                </Button>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

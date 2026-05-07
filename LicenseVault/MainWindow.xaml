@@ -1,0 +1,245 @@
+<Window x:Class="LicenseVault.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+        Title="LicenseVault"
+        MinWidth="1100" MinHeight="700"
+        Width="1400" Height="860"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource MaterialDesign.Brush.Background}"
+        TextElement.Foreground="{DynamicResource MaterialDesign.Brush.Foreground}"
+        TextElement.FontFamily="{materialDesign:MaterialDesignFont}"
+        FontSize="13"
+        KeyDown="OnWindowKeyDown">
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition x:Name="SidebarCol" Width="240"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- ===== SIDEBAR ===== -->
+        <Grid Grid.Column="0" Background="#1C1B2E">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <!-- Logo area -->
+            <Border Grid.Row="0" Padding="16,20,16,12" BorderThickness="0,0,0,1"
+                    BorderBrush="#2A2A3E">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Border Width="36" Height="36" CornerRadius="8" Margin="0,0,10,0">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                    <GradientStop Color="#6750A4" Offset="0"/>
+                                    <GradientStop Color="#00BCD4" Offset="1"/>
+                                </LinearGradientBrush>
+                            </Border.Background>
+                            <materialDesign:PackIcon Kind="ShieldKey" Width="20" Height="20"
+                                                     Foreground="White" HorizontalAlignment="Center"
+                                                     VerticalAlignment="Center"/>
+                        </Border>
+                        <TextBlock x:Name="AppNameText" Text="LicenseVault" FontSize="16"
+                                   FontWeight="Bold" VerticalAlignment="Center"
+                                   Foreground="#E0D9F7"
+                                   Visibility="{Binding IsSidebarExpanded, Converter={StaticResource BoolToVisibilityConverter}}"/>
+                    </StackPanel>
+
+                    <Button Grid.Column="1" Command="{Binding ToggleSidebarCommand}"
+                            Style="{StaticResource MaterialDesignIconButton}"
+                            Foreground="#9E9EBD" ToolTip="Свернуть/развернуть">
+                        <materialDesign:PackIcon Kind="MenuOpen" Width="20" Height="20"/>
+                    </Button>
+                </Grid>
+            </Border>
+
+            <!-- Navigation items -->
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                <StackPanel Margin="8,8,8,0">
+                    <Button x:Name="NavDashboard" Style="{StaticResource NavButtonStyle}"
+                            Click="NavDashboard_Click" ToolTip="Панель управления">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Kind="ViewDashboard" Width="22" Height="22"
+                                                     Foreground="#B39DDB" VerticalAlignment="Center"/>
+                            <TextBlock Text="Панель управления" Margin="12,0,0,0"
+                                       VerticalAlignment="Center" Foreground="#E0D9F7"
+                                       Visibility="{Binding IsSidebarExpanded, Converter={StaticResource BoolToVisibilityConverter}}"/>
+                        </StackPanel>
+                    </Button>
+
+                    <Button x:Name="NavSoftware" Style="{StaticResource NavButtonStyle}"
+                            Click="NavSoftware_Click" ToolTip="Реестр ПО">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Kind="Applications" Width="22" Height="22"
+                                                     Foreground="#B39DDB" VerticalAlignment="Center"/>
+                            <TextBlock Text="Реестр ПО" Margin="12,0,0,0"
+                                       VerticalAlignment="Center" Foreground="#E0D9F7"
+                                       Visibility="{Binding IsSidebarExpanded, Converter={StaticResource BoolToVisibilityConverter}}"/>
+                        </StackPanel>
+                    </Button>
+
+                    <Button x:Name="NavInstallations" Style="{StaticResource NavButtonStyle}"
+                            Click="NavInstallations_Click" ToolTip="Установки">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Kind="Monitor" Width="22" Height="22"
+                                                     Foreground="#B39DDB" VerticalAlignment="Center"/>
+                            <TextBlock Text="Установки" Margin="12,0,0,0"
+                                       VerticalAlignment="Center" Foreground="#E0D9F7"
+                                       Visibility="{Binding IsSidebarExpanded, Converter={StaticResource BoolToVisibilityConverter}}"/>
+                        </StackPanel>
+                    </Button>
+
+                    <Button x:Name="NavAnalytics" Style="{StaticResource NavButtonStyle}"
+                            Click="NavAnalytics_Click" ToolTip="Аналитика">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Kind="ChartBar" Width="22" Height="22"
+                                                     Foreground="#B39DDB" VerticalAlignment="Center"/>
+                            <TextBlock Text="Аналитика" Margin="12,0,0,0"
+                                       VerticalAlignment="Center" Foreground="#E0D9F7"
+                                       Visibility="{Binding IsSidebarExpanded, Converter={StaticResource BoolToVisibilityConverter}}"/>
+                        </StackPanel>
+                    </Button>
+
+                    <Button x:Name="NavAlerts" Style="{StaticResource NavButtonStyle}"
+                            Click="NavAlerts_Click" ToolTip="Уведомления">
+                        <Grid>
+                            <StackPanel Orientation="Horizontal">
+                                <Grid>
+                                    <materialDesign:PackIcon Kind="Bell" Width="22" Height="22"
+                                                             Foreground="#B39DDB" VerticalAlignment="Center"/>
+                                    <Border x:Name="AlertBadge" Width="18" Height="18"
+                                            CornerRadius="9" Background="#EF5350"
+                                            HorizontalAlignment="Right" VerticalAlignment="Top"
+                                            Margin="8,-6,0,0"
+                                            Visibility="{Binding HasUnreadAlerts, Converter={StaticResource BoolToVisibilityConverter}}">
+                                        <TextBlock Text="{Binding AlertBadgeText}"
+                                                   FontSize="10" FontWeight="Bold"
+                                                   Foreground="White"
+                                                   HorizontalAlignment="Center"
+                                                   VerticalAlignment="Center"/>
+                                    </Border>
+                                </Grid>
+                                <TextBlock Text="Уведомления" Margin="12,0,0,0"
+                                           VerticalAlignment="Center" Foreground="#E0D9F7"
+                                           Visibility="{Binding IsSidebarExpanded, Converter={StaticResource BoolToVisibilityConverter}}"/>
+                            </StackPanel>
+                        </Grid>
+                    </Button>
+
+                    <Button x:Name="NavUsers" Style="{StaticResource NavButtonStyle}"
+                            Click="NavUsers_Click" ToolTip="Пользователи">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Kind="AccountGroup" Width="22" Height="22"
+                                                     Foreground="#B39DDB" VerticalAlignment="Center"/>
+                            <TextBlock Text="Пользователи" Margin="12,0,0,0"
+                                       VerticalAlignment="Center" Foreground="#E0D9F7"
+                                       Visibility="{Binding IsSidebarExpanded, Converter={StaticResource BoolToVisibilityConverter}}"/>
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- Bottom: user info -->
+            <Border Grid.Row="2" Padding="16,12" BorderThickness="0,1,0,0" BorderBrush="#2A2A3E">
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,4"
+                                Visibility="{Binding IsSidebarExpanded, Converter={StaticResource BoolToVisibilityConverter}}">
+                        <materialDesign:PackIcon Kind="Account" Width="16" Height="16"
+                                                 Foreground="#80B39DDB" VerticalAlignment="Center"/>
+                        <TextBlock Text="{Binding CurrentUserDisplay}" FontSize="11"
+                                   Opacity="0.6" Margin="6,0,0,0" VerticalAlignment="Center"
+                                   TextWrapping="Wrap" MaxWidth="170"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <!-- ===== MAIN CONTENT ===== -->
+        <Grid Grid.Column="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="56"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="28"/>
+            </Grid.RowDefinitions>
+
+            <!-- Header bar -->
+            <Border Grid.Row="0" BorderThickness="0,0,0,1"
+                    BorderBrush="{DynamicResource MaterialDesign.Brush.DataGrid.ColumnHeader.Border}"
+                    Background="{DynamicResource MaterialDesign.Brush.Card.Background}">
+                <Grid Margin="24,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <TextBlock Grid.Column="0"
+                               Text="{Binding CurrentPageTitle}"
+                               FontSize="18" FontWeight="SemiBold"
+                               VerticalAlignment="Center"
+                               Foreground="{DynamicResource MaterialDesign.Brush.Primary}"/>
+
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                        <!-- Theme toggle -->
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,16,0">
+                            <materialDesign:PackIcon Kind="WhiteBalanceSunny" Width="16" Height="16"
+                                                     Opacity="0.6" VerticalAlignment="Center"/>
+                            <ToggleButton x:Name="ThemeToggle"
+                                          IsChecked="{Binding IsDarkTheme}"
+                                          Style="{StaticResource MaterialDesignSwitchToggleButton}"
+                                          Margin="6,0"
+                                          VerticalAlignment="Center"/>
+                            <materialDesign:PackIcon Kind="MoonWaningCrescent" Width="16" Height="16"
+                                                     Opacity="0.6" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Page content wrapped in DialogHost for MaterialDesign dialogs -->
+            <materialDesign:DialogHost Grid.Row="1" Identifier="RootDialog"
+                                       DialogTheme="Inherit">
+                <Frame x:Name="MainFrame"
+                       NavigationUIVisibility="Hidden"
+                       Background="Transparent"/>
+            </materialDesign:DialogHost>
+
+            <!-- Toast Snackbar -->
+            <materialDesign:Snackbar x:Name="MainSnackbar" Grid.Row="1"
+                                     HorizontalAlignment="Center"
+                                     VerticalAlignment="Bottom"
+                                     Margin="0,0,0,16"
+                                     MessageQueue="{materialDesign:MessageQueue}"/>
+
+            <!-- Status bar -->
+            <Border Grid.Row="2" Background="#1C1B2E" Padding="24,0">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <TextBlock Grid.Column="0" x:Name="RecordsText" FontSize="11" Opacity="0.5"
+                               VerticalAlignment="Center"/>
+
+                    <Separator Grid.Column="1" Style="{StaticResource MaterialDesignDarkSeparator}"
+                               Margin="16,4"/>
+
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                        <materialDesign:PackIcon Kind="Sync" Width="12" Height="12" Opacity="0.5"/>
+                        <TextBlock Text="{Binding LastSyncTime, StringFormat='Синхронизировано: {0}'}"
+                                   FontSize="11" Opacity="0.5" Margin="4,0,0,0"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>
