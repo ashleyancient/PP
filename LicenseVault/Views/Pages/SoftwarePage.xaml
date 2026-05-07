@@ -1,0 +1,209 @@
+<Page x:Class="LicenseVault.Views.Pages.SoftwarePage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+      xmlns:controls="clr-namespace:LicenseVault.Controls"
+      Background="{DynamicResource MaterialDesign.Brush.Background}"
+      Title="Реестр ПО">
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <!-- slide-in detail panel -->
+            <ColumnDefinition x:Name="DetailCol" Width="0"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- ===== Main list area ===== -->
+        <Grid Grid.Column="0" Margin="24,16,24,16">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <!-- Toolbar -->
+            <Grid Grid.Row="0" Margin="0,0,0,12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="260"/>
+                    <ColumnDefinition Width="140"/>
+                    <ColumnDefinition Width="140"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <TextBox Grid.Column="0"
+                         materialDesign:HintAssist.Hint="Поиск по названию..."
+                         materialDesign:TextFieldAssist.HasClearButton="True"
+                         Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                         Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                         materialDesign:HintAssist.IsFloating="False"
+                         Height="40" VerticalContentAlignment="Center"/>
+
+                <ComboBox Grid.Column="1" Margin="8,0,0,0"
+                          ItemsSource="{Binding Categories}"
+                          SelectedItem="{Binding SelectedCategory}"
+                          materialDesign:HintAssist.Hint="Категория"
+                          Style="{StaticResource MaterialDesignOutlinedComboBox}"
+                          Height="40"/>
+
+                <ComboBox Grid.Column="2" Margin="8,0,0,0"
+                          ItemsSource="{Binding Statuses}"
+                          SelectedItem="{Binding SelectedStatus}"
+                          materialDesign:HintAssist.Hint="Статус"
+                          Style="{StaticResource MaterialDesignOutlinedComboBox}"
+                          Height="40"/>
+
+                <TextBlock Grid.Column="3" Margin="16,0,0,0"
+                           VerticalAlignment="Center" Opacity="0.55" FontSize="12">
+                    <Run Text="Найдено: "/>
+                    <Run Text="{Binding TotalRecords, Mode=OneWay}"/>
+                    <Run Text=" записей"/>
+                </TextBlock>
+
+                <Button Grid.Column="4"
+                        Command="{Binding ExportCommand}"
+                        Style="{StaticResource MaterialDesignOutlinedButton}"
+                        materialDesign:ButtonAssist.CornerRadius="8"
+                        Height="40" Padding="12,0">
+                    <StackPanel Orientation="Horizontal">
+                        <materialDesign:PackIcon Kind="Export" Width="16" Height="16" Margin="0,0,6,0"/>
+                        <TextBlock Text="Экспорт CSV" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+            </Grid>
+
+            <!-- DataGrid -->
+            <materialDesign:Card Grid.Row="1" UniformCornerRadius="12" Padding="0">
+                <Grid>
+                    <!-- Loading -->
+                    <ProgressBar Style="{StaticResource MaterialDesignLinearProgressBar}"
+                                 IsIndeterminate="True"
+                                 VerticalAlignment="Top"
+                                 Visibility="{Binding IsLoading, Converter={StaticResource BoolToVisibilityConverter}}"/>
+
+                    <DataGrid x:Name="SoftwareGrid"
+                              ItemsSource="{Binding FilteredSoftwares}"
+                              AutoGenerateColumns="False"
+                              IsReadOnly="True"
+                              HeadersVisibility="Column"
+                              CanUserReorderColumns="False"
+                              CanUserSortColumns="True"
+                              GridLinesVisibility="Horizontal"
+                              BorderThickness="0"
+                              SelectionMode="Single"
+                              SelectedItem="{Binding SelectedSoftware, Mode=TwoWay}"
+                              Style="{StaticResource MaterialDesignDataGrid}"
+                              RowStyle="{StaticResource MaterialDesignDataGridRow}"
+                              Margin="0,2,0,0">
+                        <DataGrid.Columns>
+                            <DataGridTemplateColumn Header="Название" Width="200" SortMemberPath="Name">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <Border Width="28" Height="28" CornerRadius="6" Margin="0,0,8,0"
+                                                    Background="{DynamicResource MaterialDesign.Brush.Primary.Light}">
+                                                <TextBlock Text="{Binding FirstLetter}" FontWeight="Bold" FontSize="13"
+                                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            </Border>
+                                            <StackPanel VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding Name}" FontWeight="Medium"
+                                                           TextTrimming="CharacterEllipsis" MaxWidth="155"/>
+                                                <TextBlock Text="{Binding Version}" FontSize="11" Opacity="0.55"/>
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+
+                            <DataGridTextColumn Header="Разработчик" Binding="{Binding Developer}" Width="130"/>
+
+                            <DataGridTemplateColumn Header="Категория" Width="110" SortMemberPath="Category">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Border CornerRadius="4" Padding="6,3" HorizontalAlignment="Left"
+                                                Background="{DynamicResource MaterialDesign.Brush.Primary.Light}">
+                                            <TextBlock Text="{Binding Category, Converter={StaticResource CategoryToTextConverter}}"
+                                                       FontSize="11"/>
+                                        </Border>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+
+                            <DataGridTemplateColumn Header="Тип лицензии" Width="120" SortMemberPath="LicenseType">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding LicenseType, Converter={StaticResource LicenseTypeToTextConverter}}"
+                                                   VerticalAlignment="Center" FontSize="12"/>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+
+                            <DataGridTemplateColumn Header="Использовано / Всего" Width="160">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <StackPanel VerticalAlignment="Center" Margin="0,2">
+                                            <TextBlock FontSize="11" Opacity="0.8">
+                                                <Run Text="{Binding UsedSeats, Mode=OneWay}"/>
+                                                <Run Text=" / "/>
+                                                <Run Text="{Binding TotalSeats, Mode=OneWay}"/>
+                                            </TextBlock>
+                                            <ProgressBar Value="{Binding UsedSeats, Mode=OneWay}"
+                                                         Maximum="{Binding TotalSeats, Mode=OneWay}"
+                                                         Height="5" Margin="0,3,0,0"
+                                                         Foreground="{Binding SeatsUsagePercent, Converter={StaticResource SeatsToColorConverter}}"/>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+
+                            <DataGridTemplateColumn Header="Дата истечения" Width="140" SortMemberPath="ExpiryDate">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding ExpiryDate, Converter={StaticResource ExpiryStatusTextConverter}}"
+                                                       Foreground="{Binding ExpiryDate, Converter={StaticResource DateToColorConverter}}"
+                                                       FontSize="12"/>
+                                            <TextBlock Text="{Binding ExpiryDate, StringFormat={}{0:dd.MM.yyyy}}"
+                                                       FontSize="11" Opacity="0.55"/>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+
+                            <DataGridTemplateColumn Header="Стоимость" Width="110" SortMemberPath="Cost">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding Cost, Converter={StaticResource DecimalToCurrencyConverter}}"
+                                                   VerticalAlignment="Center" FontSize="12"/>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+            </materialDesign:Card>
+        </Grid>
+
+        <!-- ===== Detail Panel (slide-in) ===== -->
+        <materialDesign:Card Grid.Column="1" UniformCornerRadius="0"
+                             x:Name="DetailPanel">
+            <controls:SoftwareDetailPanel
+                DataContext="{Binding SelectedSoftware}"
+                CloseRequested="DetailPanel_CloseRequested"
+                EditRequested="DetailPanel_EditRequested"
+                DeleteRequested="DetailPanel_DeleteRequested"/>
+        </materialDesign:Card>
+
+        <!-- FAB Add button -->
+        <Button Grid.Column="0"
+                Style="{StaticResource MaterialDesignFloatingActionButton}"
+                Width="56" Height="56"
+                HorizontalAlignment="Right"
+                VerticalAlignment="Bottom"
+                Margin="0,0,32,32"
+                Click="AddButton_Click"
+                ToolTip="Добавить ПО (Ctrl+N)"
+                Background="#6750A4">
+            <materialDesign:PackIcon Kind="Plus" Width="24" Height="24" Foreground="White"/>
+        </Button>
+    </Grid>
+</Page>

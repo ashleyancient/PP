@@ -1,0 +1,145 @@
+<Page x:Class="LicenseVault.Views.Pages.InstallationsPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+      Background="{DynamicResource MaterialDesign.Brush.Background}"
+      Title="Установки">
+
+    <Grid Margin="24,16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Toolbar -->
+        <Grid Grid.Row="0" Margin="0,0,0,12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="260"/>
+                <ColumnDefinition Width="200"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <TextBox Grid.Column="0"
+                     materialDesign:HintAssist.Hint="Поиск..."
+                     materialDesign:TextFieldAssist.HasClearButton="True"
+                     Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                     Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                     materialDesign:HintAssist.IsFloating="False"
+                     Height="40" VerticalContentAlignment="Center"/>
+
+            <ComboBox Grid.Column="1" Margin="8,0,0,0"
+                      ItemsSource="{Binding AvailableRooms}"
+                      SelectedItem="{Binding SelectedRoom}"
+                      materialDesign:HintAssist.Hint="Аудитория"
+                      Style="{StaticResource MaterialDesignOutlinedComboBox}"
+                      Height="40"/>
+
+            <TextBlock Grid.Column="2" Margin="16,0,0,0"
+                       VerticalAlignment="Center" Opacity="0.55" FontSize="12">
+                <Run Text="Записей: "/>
+                <Run Text="{Binding TotalRecords, Mode=OneWay}"/>
+            </TextBlock>
+        </Grid>
+
+        <!-- Main content: grid + add form -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="16"/>
+                <ColumnDefinition Width="300"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Installations grid -->
+            <materialDesign:Card Grid.Column="0" UniformCornerRadius="12" Padding="0">
+                <Grid>
+                    <ProgressBar Style="{StaticResource MaterialDesignLinearProgressBar}"
+                                 IsIndeterminate="True" VerticalAlignment="Top"
+                                 Visibility="{Binding IsLoading, Converter={StaticResource BoolToVisibilityConverter}}"/>
+
+                    <DataGrid ItemsSource="{Binding FilteredInstallations}"
+                              AutoGenerateColumns="False"
+                              IsReadOnly="True"
+                              HeadersVisibility="Column"
+                              CanUserReorderColumns="False"
+                              CanUserSortColumns="True"
+                              GridLinesVisibility="Horizontal"
+                              BorderThickness="0"
+                              Style="{StaticResource MaterialDesignDataGrid}"
+                              Margin="0,2,0,0">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="ПК" Binding="{Binding ComputerName}" Width="120"/>
+                            <DataGridTextColumn Header="Программа" Binding="{Binding Software.Name}" Width="*"/>
+                            <DataGridTextColumn Header="Аудитория" Binding="{Binding Room}" Width="140"/>
+                            <DataGridTextColumn Header="Дата установки"
+                                                Binding="{Binding InstalledDate, StringFormat={}{0:dd.MM.yyyy}}" Width="120"/>
+                            <DataGridTextColumn Header="Установил" Binding="{Binding InstalledBy}" Width="130"/>
+                            <DataGridTemplateColumn Header="" Width="44">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Button Style="{StaticResource MaterialDesignIconButton}"
+                                                Command="{Binding DataContext.RemoveInstallationCommand, RelativeSource={RelativeSource AncestorType=Page}}"
+                                                CommandParameter="{Binding}"
+                                                ToolTip="Удалить установку"
+                                                Foreground="#EF5350" Width="32" Height="32">
+                                            <materialDesign:PackIcon Kind="DeleteOutline" Width="16" Height="16"/>
+                                        </Button>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+            </materialDesign:Card>
+
+            <!-- Add installation form -->
+            <materialDesign:Card Grid.Column="2" UniformCornerRadius="12" Padding="16">
+                <StackPanel>
+                    <TextBlock Text="Добавить установку" FontSize="14" FontWeight="Medium"
+                               Margin="0,0,0,16"/>
+
+                    <ComboBox materialDesign:HintAssist.Hint="Программа *"
+                              materialDesign:HintAssist.IsFloating="True"
+                              Style="{StaticResource MaterialDesignOutlinedComboBox}"
+                              ItemsSource="{Binding AvailableSoftwares}"
+                              SelectedItem="{Binding NewInstallSoftware}"
+                              DisplayMemberPath="Name"
+                              Margin="0,0,0,12"/>
+
+                    <TextBox materialDesign:HintAssist.Hint="Имя компьютера *"
+                             materialDesign:HintAssist.IsFloating="True"
+                             Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                             Text="{Binding NewComputerName, UpdateSourceTrigger=PropertyChanged}"
+                             Margin="0,0,0,12"/>
+
+                    <TextBox materialDesign:HintAssist.Hint="Аудитория *"
+                             materialDesign:HintAssist.IsFloating="True"
+                             Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                             Text="{Binding NewRoom, UpdateSourceTrigger=PropertyChanged}"
+                             Margin="0,0,0,12"/>
+
+                    <TextBox materialDesign:HintAssist.Hint="Установил"
+                             materialDesign:HintAssist.IsFloating="True"
+                             Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                             Text="{Binding NewInstalledBy, UpdateSourceTrigger=PropertyChanged}"
+                             Margin="0,0,0,12"/>
+
+                    <DatePicker materialDesign:HintAssist.Hint="Дата установки"
+                                materialDesign:HintAssist.IsFloating="True"
+                                Style="{StaticResource MaterialDesignOutlinedDatePicker}"
+                                SelectedDate="{Binding NewDate}"
+                                Margin="0,0,0,16"/>
+
+                    <Button Style="{StaticResource MaterialDesignRaisedButton}"
+                            materialDesign:ButtonAssist.CornerRadius="8"
+                            Command="{Binding AddInstallationCommand}"
+                            HorizontalAlignment="Stretch">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Kind="Plus" Width="16" Height="16" Margin="0,0,6,0"/>
+                            <TextBlock Text="Добавить установку"/>
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </materialDesign:Card>
+        </Grid>
+    </Grid>
+</Page>
